@@ -86,6 +86,11 @@ export interface Photo {
   kind: 'photo' | 'panorama';
   width?: number | null;
   height?: number | null;
+  /** A real 360 photo; a panorama without it is a strip from a phone. */
+  is360: boolean;
+  roomName?: string | null;
+  /** Doors in a panorama that lead to other panoramas of the listing. */
+  links: { photoId: string; x: number; y: number }[];
 }
 
 export interface Listing {
