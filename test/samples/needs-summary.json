@@ -1,0 +1,51 @@
+[
+  {
+    "dealType": "sale",
+    "propertyTypes": ["apartment"],
+    "areas": ["سعادت‌آباد"],
+    "budgetMin": 13000000000,
+    "budgetMax": 15000000000,
+    "text": "آپارتمان · سعادت‌آباد · ۱۳ تا ۱۵ میلیارد"
+  },
+  {
+    "dealType": "sale",
+    "propertyTypes": ["apartment"],
+    "areas": ["ونک"],
+    "budgetMin": 10000000000,
+    "budgetMax": 13500000000,
+    "text": "آپارتمان · ونک · ۱۰ تا ۱۳٫۵ میلیارد"
+  },
+  {
+    "dealType": "sale",
+    "propertyTypes": ["house"],
+    "areas": [],
+    "budgetMin": 800000000,
+    "budgetMax": 1200000000,
+    "text": "خانه ویلایی · ۸۰۰ میلیون تا ۱٫۲ میلیارد"
+  },
+  {
+    "dealType": "sale",
+    "propertyTypes": ["villa", "land", "shop"],
+    "areas": ["لواسان", "کردان"],
+    "budgetMin": 5000000000,
+    "text": "ویلا/زمین · لواسان، کردان · از ۵ میلیارد"
+  },
+  {
+    "dealType": "rent",
+    "propertyTypes": [],
+    "areas": ["پونک", "ستارخان", "ونک"],
+    "budgetMax": 1500000000,
+    "monthlyRentMax": 60000000,
+    "text": "رهن و اجاره · پونک، ستارخان و … · ودیعه تا ۱٫۵ میلیارد · اجاره تا ۶۰ میلیون"
+  },
+  {
+    "dealType": "rent",
+    "propertyTypes": ["office"],
+    "areas": [],
+    "budgetMax": 0,
+    "monthlyRentMax": 900000,
+    "text": "اداری · ودیعه تا ۰ تومان · اجاره تا ۹۰۰٬۰۰۰ تومان"
+  },
+  { "dealType": "presale", "propertyTypes": ["teardown"], "areas": [], "budgetMin": 0, "text": "کلنگی" },
+  { "dealType": "presale", "propertyTypes": [], "areas": [], "text": "پیش‌فروش" }
+]

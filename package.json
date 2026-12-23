@@ -1,0 +1,22 @@
+{
+  "name": "emartcrm-offline",
+  "version": "1.0.0",
+  "description": "Work without internet for the EmartCRM apps: local copy, queue of changes and sync",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "types": "./src/index.ts",
+  "files": ["src"],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write src test",
+    "check": "tsc --noEmit && prettier --check src test && vitest run"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
