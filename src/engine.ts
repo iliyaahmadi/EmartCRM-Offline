@@ -84,6 +84,8 @@ const ONLINE_FOR_MS = 10_000;
 const TIMEOUT_MS = MINUTE_MS;
 /** Only asking whether the server is there. */
 const PROBE_MS = 10_000;
+/** Between checks while pages keep missing the server although syncing works. */
+const MISSED_AGAIN_MS = 15_000;
 const CACHE_DAYS = 30;
 
 export const OFFLINE: SyncStatus = {
@@ -109,6 +111,9 @@ export class Engine {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private due = 0;
   private onlineAt = 0;
+  /** A page asked the server for something and didn't reach it; since when. */
+  private missed = false;
+  private missedAt = 0;
   private closed = false;
   /** Why the last sync or opening didn't work. */
   private failure: unknown = null;
@@ -218,6 +223,16 @@ export class Engine {
       this.timer = null;
       void this.sync().catch(this.host.onError);
     }, ms);
+  }
+
+  /**
+   * A page couldn't reach the server. Finds out whether it is there, and loads the pages again once it is, also when the
+   * connection was gone for only a moment.
+   */
+  pageMissedServer() {
+    this.missed = true;
+    this.schedule(Date.now() - this.missedAt > MINUTE_MS ? 0 : MISSED_AGAIN_MS);
+    this.missedAt = Date.now();
   }
 
   // ---------- local context for the handlers ----------
@@ -427,7 +442,8 @@ export class Engine {
       this.setStatus({ online: true });
       this.host.onSynced?.();
       // Parts that said "needs internet" load again.
-      if (wasOffline) changed = true;
+      if (wasOffline || this.missed) changed = true;
+      this.missed = false;
     } catch (e) {
       this.failure = e;
       if (e instanceof UnreachableError) this.setStatus({ online: false });

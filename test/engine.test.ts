@@ -173,6 +173,8 @@ async function request<T>(path: string, opts: HostRequest): Promise<T> {
 }
 
 const errors: unknown[] = [];
+/** What the pages do when they are told to load again. */
+let onChange: () => void;
 let shownStatus: SyncStatus;
 
 const newEngine = () =>
@@ -183,7 +185,7 @@ const newEngine = () =>
     subscriptionEnded: () => false,
     inFront: () => true,
     onStatus: (s) => (shownStatus = s),
-    onChange: () => undefined,
+    onChange: () => onChange(),
     onError: (e) => errors.push(e),
   });
 
@@ -250,6 +252,7 @@ beforeEach(async () => {
   disk = new Disk();
   net = () => 'on';
   meanwhile = null;
+  onChange = () => undefined;
   sent = [];
   for (let i = 0; i < 8; i++) server.save('deals', `d${i}`, { id: `d${i}`, title: `معامله ${i}`, stage: 'visit', amount: 1 });
   server.save('clients', 'c', { id: 'c', name: 'سارا', isArchived: false });
@@ -322,6 +325,35 @@ describe('sync', () => {
     net = () => 'on';
     await settle();
     expectInStep();
+  });
+
+  it('a page that missed the server loads again when it is back, also after only a moment', async () => {
+    const reload = vi.fn();
+    onChange = reload;
+    engine.pageMissedServer(); // back before the engine looked
+    await vi.advanceTimersByTimeAsync(100);
+    expect(reload).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(reload).toHaveBeenCalledTimes(1);
+
+    net = () => 'off';
+    engine.pageMissedServer();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(engine.status.online).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+    net = () => 'on';
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(engine.status.online).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('a page that keeps failing while the server is there is not loaded again without pause', async () => {
+    const reload = vi.fn(() => engine.pageMissedServer());
+    onChange = reload;
+    engine.pageMissedServer();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(reload.mock.calls.length).toBeGreaterThan(2);
+    expect(reload.mock.calls.length).toBeLessThan(7);
   });
 
   it('a deal moved back right after the move was sent goes back on the server too', async () => {
