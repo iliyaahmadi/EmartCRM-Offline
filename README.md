@@ -18,16 +18,18 @@ const answer = await handleLocal(engine.context(), 'GET', 'crm/clients', new URL
 ## Use
 
 ```json
-"emartcrm-offline": "git+https://github.com/iliyaahmadi/EmartCRM-Offline.git#v1.0.0"
+"emartcrm-offline": "git+https://github.com/iliyaahmadi/EmartCRM-Offline.git#<full commit hash>"
 ```
+
+The commit hash pins the exact code, so a new version reaches an app only when that app asks for it.
 
 The package is TypeScript source; the app's own build compiles it (Next.js: `transpilePackages`; Metro: nothing to do).
 
 ## Change
 
 1. Change it here, with a test. `npm install`, then `npm run check`.
-2. Raise `version` in `package.json`, commit, and tag it: `git tag v1.0.1 && git push origin main v1.0.1`.
-3. Raise the tag in EmartCRM-Web and EmartCRM-Mobile and install again.
+2. Raise `version` in `package.json`, commit and push to `main`.
+3. Put the new commit hash (`git rev-parse HEAD`) in `package.json` of EmartCRM-Web and EmartCRM-Mobile, and install again.
 
 A field the API gained or lost: change `records.ts`; each app's type check fails until they agree. The rules must stay
 those of the server (EmartCRM-Core), which checks every change again.
