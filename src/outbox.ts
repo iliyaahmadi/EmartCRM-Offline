@@ -36,7 +36,7 @@ const OPS: Record<OpType, { kind: Kind; part: Part }> = {
 const PARTS: Record<Kind, Partial<Record<Part, { fields: string[]; follows?: string[] }>>> = {
   clients: { archived: { fields: ['isArchived'] } },
   deals: { stage: { fields: ['stage', 'lostReason'], follows: ['stageChangedAt', 'closedAt'] } },
-  followUps: { done: { fields: ['doneAt', 'result'] } },
+  followUps: { done: { fields: ['doneAt', 'result', 'outcome'] } },
   listings: { status: { fields: ['status'] } },
   notes: {},
   needs: {},
@@ -45,7 +45,7 @@ const PARTS: Record<Kind, Partial<Record<Part, { fields: string[]; follows?: str
 };
 
 /** Worked out or kept elsewhere, so never part of an edit. */
-const DERIVED = ['updatedAt', 'lastFollowUpAt', 'needsSummary', 'photos', 'matchCount', 'isOverdue'];
+const DERIVED = ['updatedAt', 'lastFollowUpAt', 'needsSummary', 'photos', 'matchCount', 'isOverdue', 'missing', 'hiddenFromPage', 'lastPriceChange'];
 
 export const kindOf = (op: Pick<Op, 'type'>) => OPS[op.type].kind;
 const partOf = (op: Pick<Op, 'type'>) => OPS[op.type].part;

@@ -4,13 +4,48 @@
  */
 
 export type DealStage = 'first_contact' | 'visit' | 'negotiation' | 'agreement' | 'closed' | 'lost';
-export type DealType = 'sale' | 'rent' | 'presale';
+export type DealType = 'sale' | 'rent' | 'presale' | 'partnership';
 export type PropertyType = 'apartment' | 'villa' | 'house' | 'teardown' | 'land' | 'office' | 'shop' | 'other';
 export type FollowUpType = 'call' | 'visit' | 'message' | 'task';
 export type ListingSource = 'own' | 'colleague';
 export type ListingStatus = 'active' | 'closed' | 'archived';
 export type ClientSource =
   'walk_in' | 'phone' | 'referral' | 'divar' | 'sheypoor' | 'website' | 'social_media' | 'colleague' | 'other' | 'office_sign';
+
+/** What came out of a visit. */
+export type VisitOutcome = 'liked' | 'too_expensive' | 'too_dark' | 'too_small' | 'wrong_area' | 'wants_other' | 'no_show';
+export type PartnershipKind = 'build' | 'renovate';
+export type BuilderJob = 'buy_land' | 'partner_to_build' | 'partner_to_renovate' | 'buy_to_renovate';
+
+/** What matters to builders in a listing. */
+export interface BuildingFacts {
+  partnership: PartnershipKind | null;
+  ownerSharePercent?: number | null;
+  cashToOwner?: number | null;
+  frontage?: number | null;
+  streetWidth?: number | null;
+  needsRenovation: boolean;
+}
+
+/** What a builder looks for. */
+export interface BuilderWishes {
+  jobs: BuilderJob[];
+  frontageMin?: number | null;
+  streetWidthMin?: number | null;
+  ownerShareMax?: number | null;
+}
+
+/** The last change of a listing's price. */
+export interface PriceChange {
+  at: string;
+  oldPrice?: number | null;
+  oldDeposit?: number | null;
+  oldMonthlyRent?: number | null;
+  newPrice?: number | null;
+  newDeposit?: number | null;
+  newMonthlyRent?: number | null;
+  percent: number;
+}
 
 export interface Ref {
   id: string;
@@ -48,6 +83,9 @@ export interface Needs {
   mustHaves: string[];
   note?: string | null;
   updatedAt?: string | null;
+  /** Which of budget, area and size are not known yet. */
+  missing: string[];
+  builder: BuilderWishes | null;
 }
 
 export interface Deal {
@@ -77,6 +115,9 @@ export interface FollowUp {
   isOverdue: boolean;
   agent: Ref;
   createdAt: string;
+  /** The listing it is about. */
+  subjectId?: string | null;
+  outcome: VisitOutcome | null;
 }
 
 export interface Photo {
@@ -126,6 +167,9 @@ export interface Listing {
   updatedAt?: string | null;
   matchCount: number;
   ownerHidden: boolean;
+  hiddenFromPage: boolean;
+  lastPriceChange: PriceChange | null;
+  building: BuildingFacts | null;
 }
 
 export interface Colleague {

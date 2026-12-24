@@ -47,5 +47,13 @@
     "text": "اداری · ودیعه تا ۰ تومان · اجاره تا ۹۰۰٬۰۰۰ تومان"
   },
   { "dealType": "presale", "propertyTypes": ["teardown"], "areas": [], "budgetMin": 0, "text": "کلنگی" },
-  { "dealType": "presale", "propertyTypes": [], "areas": [], "text": "پیش‌فروش" }
+  { "dealType": "presale", "propertyTypes": [], "areas": [], "text": "پیش‌فروش" },
+  {
+    "dealType": "partnership",
+    "propertyTypes": [],
+    "areas": ["ونک"],
+    "budgetMax": 40000000000,
+    "builder": { "jobs": ["buy_land", "partner_to_build"] },
+    "text": "خرید کلنگی یا زمین/مشارکت در ساخت · ونک · سرمایه تا ۴۰ میلیارد"
+  }
 ]

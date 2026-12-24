@@ -373,6 +373,7 @@ async function followUps(ctx: LocalContext, m: string, id: string | undefined, s
     const v = followUpFields(body);
     if ('status' in v) return v;
     const newId = ctx.newId();
+    const subjectId = (body.subjectId as string | null | undefined) || null;
     const item: FollowUp = {
       id: newId,
       client: { id: cl.id, name: cl.name, phone: cl.phone },
@@ -386,10 +387,18 @@ async function followUps(ctx: LocalContext, m: string, id: string | undefined, s
       isOverdue: false,
       agent: agentRef(ctx, v.agentId ?? ctx.me.userId),
       createdAt: nowIso(),
+      subjectId,
+      outcome: null,
     };
     await ctx.change({
       upserts: [{ kind: 'followUps', row: { id: newId, changedAt: null, data: item } }],
-      op: { type: 'follow_up.create', id: newId, baseUpdatedAt: null, data: { clientId: cl.id, ...v }, label: `پیگیری «${v.title}» برای ${cl.name}` },
+      op: {
+        type: 'follow_up.create',
+        id: newId,
+        baseUpdatedAt: null,
+        data: { clientId: cl.id, ...v, subjectId },
+        label: `پیگیری «${v.title}» برای ${cl.name}`,
+      },
     });
     return created(presentFollowUp(ctx, item));
   }
@@ -423,12 +432,13 @@ async function followUps(ctx: LocalContext, m: string, id: string | undefined, s
   if (sub === 'complete' && m === 'POST') {
     const doneAt = nowIso();
     const result = ((body.result as string | null | undefined) ?? '').trim() || null;
+    const outcome = item.type === 'visit' ? ((body.outcome as FollowUp['outcome'] | undefined) ?? null) : null;
     const cRow = rowOf<Client>(ctx, 'clients', item.client.id);
     if (cRow) ctx.rows.clients.set(cRow.id, { ...cRow, data: { ...cRow.data, lastFollowUpAt: doneAt } });
-    return save({ ...item, doneAt, result }, 'follow_up.complete', `انجام شد: ${item.title}`, { result });
+    return save({ ...item, doneAt, result, outcome }, 'follow_up.complete', `انجام شد: ${item.title}`, { result, outcome });
   }
   if (sub === 'reopen' && m === 'POST')
-    return save({ ...item, doneAt: null, result: null }, 'follow_up.reopen', `برگشت به انجام‌نشده: ${item.title}`);
+    return save({ ...item, doneAt: null, result: null, outcome: null }, 'follow_up.reopen', `برگشت به انجام‌نشده: ${item.title}`);
   if (!sub && m === 'DELETE') {
     await ctx.change({
       removes: [{ kind: 'followUps', id }],
@@ -645,6 +655,9 @@ async function listings(ctx: LocalContext, m: string, id: string | undefined, su
       updatedAt: null,
       matchCount: 0,
       ownerHidden: false,
+      hiddenFromPage: false,
+      lastPriceChange: null,
+      building: (body.building as Listing['building'] | undefined) ?? null,
     };
     await ctx.change({
       upserts: [{ kind: 'listings', row: { id: newId, changedAt: null, data: listing } }],
@@ -662,7 +675,13 @@ async function listings(ctx: LocalContext, m: string, id: string | undefined, su
   if (!sub && m === 'PUT') {
     const v = listingFields(ctx, body);
     if ('status' in v) return v;
-    const next: Listing = { ...l, ...v.dto, agent: agentRef(ctx, (body.agentId as string | null | undefined) || l.agent.id), updatedAt: nowIso() };
+    const next: Listing = {
+      ...l,
+      ...v.dto,
+      agent: agentRef(ctx, (body.agentId as string | null | undefined) || l.agent.id),
+      updatedAt: nowIso(),
+      building: (body.building as Listing['building'] | undefined) ?? l.building,
+    };
     // Owner fields withheld from this user stay as they are (the API keeps the stored ones).
     if (l.ownerHidden)
       Object.assign(next, { ownerName: l.ownerName, ownerPhone: l.ownerPhone, address: l.address, latitude: l.latitude, longitude: l.longitude });
@@ -746,10 +765,22 @@ async function needs(ctx: LocalContext, m: string, clientId: string, body: Body)
     mustHaves: (body.mustHaves as string[]) ?? [],
     note: ((body.note as string | null | undefined) ?? '').trim() || null,
     updatedAt: nowIso(),
+    missing: [],
+    builder: body.dealType === 'partnership' ? ((body.builder as Needs['builder'] | undefined) ?? row?.data.builder ?? null) : null,
   };
+  next.missing = missingNeeds(next);
   await ctx.change({
     upserts: [{ kind: 'needs', row: { id: clientId, changedAt: row?.changedAt ?? null, data: next } }],
     op: { type: 'needs.save', id: clientId, baseUpdatedAt: row?.changedAt ?? null, data: { ...body }, label: `نیاز ${cl.name}` },
   });
   return ok(next);
+}
+
+/** Without two of these nothing can be said to fit (`Matcher.Unknown` in EmartCRM-Core). */
+function missingNeeds(n: Needs): string[] {
+  const missing: string[] = [];
+  if (n.budgetMax == null && n.monthlyRentMax == null) missing.push('budget');
+  if (!n.areas.length) missing.push('area');
+  if (n.sizeMin == null && n.sizeMax == null && n.roomsMin == null) missing.push('size');
+  return missing;
 }

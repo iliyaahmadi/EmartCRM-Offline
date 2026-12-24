@@ -1,4 +1,4 @@
-import { DEAL_NAME, PROPERTY_NAME } from './labels';
+import { DEAL_NAME, JOB_NAME, PROPERTY_NAME } from './labels';
 import type { Needs } from './records';
 import { toPersianDigits } from './text';
 
@@ -36,9 +36,9 @@ export function needsSummary(n: Needs | undefined): string | null {
   const budget = range(n.budgetMin, n.budgetMax);
   const rent = n.dealType === 'rent';
   return [
-    types.join('/') || DEAL_NAME[n.dealType],
+    n.builder ? n.builder.jobs.map((j) => JOB_NAME[j] ?? j).join('/') : types.join('/') || DEAL_NAME[n.dealType],
     areas.length > 2 ? `${areas[0]}، ${areas[1]} و …` : areas.join('، '),
-    budget && (rent ? `ودیعه ${budget}` : budget),
+    budget && (rent ? `ودیعه ${budget}` : n.builder ? `سرمایه ${budget}` : budget),
     rent && n.monthlyRentMax != null ? `اجاره تا ${money(n.monthlyRentMax)}` : null,
   ]
     .filter(Boolean)
