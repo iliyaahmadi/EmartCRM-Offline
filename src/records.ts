@@ -80,7 +80,10 @@ export interface Needs {
   sizeMax?: number | null;
   roomsMin?: number | null;
   floorMax?: number | null;
+  /** Listings without one of these are not suggested. */
   mustHaves: string[];
+  /** Good to have: they only put suggestions in order. */
+  niceToHaves: string[];
   note?: string | null;
   updatedAt?: string | null;
   /** Which of budget, area and size are not known yet. */

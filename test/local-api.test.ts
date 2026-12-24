@@ -66,3 +66,12 @@ describe('what the newer sections add works without internet too', () => {
     expect(await call('PUT', 'real-estate/clients/c/needs', { ...needs, dealType: 'sale' })).toMatchObject({ builder: null });
   });
 });
+
+it('keeps nice-to-haves that a form does not send, except what became a must', async () => {
+  const needs = { dealType: 'sale', mustHaves: ['parking'] };
+  await call('PUT', 'real-estate/clients/c/needs', { ...needs, niceToHaves: ['storage', 'elevator'] });
+  expect(await call('PUT', 'real-estate/clients/c/needs', { ...needs, mustHaves: ['elevator'] })).toMatchObject({
+    mustHaves: ['elevator'],
+    niceToHaves: ['storage'],
+  });
+});

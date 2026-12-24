@@ -750,6 +750,7 @@ async function needs(ctx: LocalContext, m: string, clientId: string, body: Body)
   if (m === 'GET') return row ? ok(row.data) : problem(404, messages.clients.needsMissing, 'needs_not_found');
   if (m !== 'PUT') return null;
   if (!body.dealType) return invalid('dealType', messages.deals.type);
+  const mustHaves = (body.mustHaves as string[]) ?? [];
   const next: Needs = {
     clientId,
     dealType: body.dealType as Needs['dealType'],
@@ -762,7 +763,9 @@ async function needs(ctx: LocalContext, m: string, clientId: string, body: Body)
     sizeMax: (body.sizeMax as number | null | undefined) ?? null,
     roomsMin: (body.roomsMin as number | null | undefined) ?? null,
     floorMax: (body.floorMax as number | null | undefined) ?? null,
-    mustHaves: (body.mustHaves as string[]) ?? [],
+    mustHaves,
+    // A needs form from before this field doesn't send it: what is stored stays, as on the server.
+    niceToHaves: ((body.niceToHaves as string[] | null | undefined) ?? row?.data.niceToHaves ?? []).filter((f) => !mustHaves.includes(f)),
     note: ((body.note as string | null | undefined) ?? '').trim() || null,
     updatedAt: nowIso(),
     missing: [],
