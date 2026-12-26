@@ -45,7 +45,18 @@ const PARTS: Record<Kind, Partial<Record<Part, { fields: string[]; follows?: str
 };
 
 /** Worked out or kept elsewhere, so never part of an edit. */
-const DERIVED = ['updatedAt', 'lastFollowUpAt', 'needsSummary', 'photos', 'matchCount', 'isOverdue', 'missing', 'hiddenFromPage', 'lastPriceChange'];
+const DERIVED = [
+  'updatedAt',
+  'lastFollowUpAt',
+  'needsSummary',
+  'photos',
+  'matchCount',
+  'isOverdue',
+  'missing',
+  'hiddenFromPage',
+  'divarAd',
+  'lastPriceChange',
+];
 
 export const kindOf = (op: Pick<Op, 'type'>) => OPS[op.type].kind;
 const partOf = (op: Pick<Op, 'type'>) => OPS[op.type].part;

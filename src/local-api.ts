@@ -658,6 +658,7 @@ async function listings(ctx: LocalContext, m: string, id: string | undefined, su
       hiddenFromPage: false,
       lastPriceChange: null,
       building: (body.building as Listing['building'] | undefined) ?? null,
+      divarAd: null,
     };
     await ctx.change({
       upserts: [{ kind: 'listings', row: { id: newId, changedAt: null, data: listing } }],

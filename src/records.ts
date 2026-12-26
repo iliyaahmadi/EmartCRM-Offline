@@ -173,6 +173,13 @@ export interface Listing {
   hiddenFromPage: boolean;
   lastPriceChange: PriceChange | null;
   building: BuildingFacts | null;
+  /** Set while its ad is out on Divar, as the agent said. */
+  divarAd: DivarAd | null;
+}
+
+export interface DivarAd {
+  since: string;
+  url?: string | null;
 }
 
 export interface Colleague {
